@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DesignOrbit: Exploring the Unseen Sides of a Design in Context from a Single Image</title>
+  <meta name="description" content="DesignOrbit turns one concept image and a text prompt into alternative 360° orbit videos of a design in its surroundings, built around four requirements for useful architectural visualization.">
+  <!-- Social preview (optional). -->
+  <meta property="og:title" content="DesignOrbit">
+  <meta property="og:description" content="Alternative 360° orbit videos of a design in context from a single concept image and a text prompt.">
+  <meta property="og:image" content="assets/images/og_preview.jpg">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ======================================================================
+     HEADER
+     ====================================================================== -->
+<header class="hero">
+  <div class="container">
+    <h1><span class="brand">DesignOrbit</span>: Exploring the Unseen Sides of a Design in Context from a Single Image</h1>
+    <p class="tagline">Turn one concept image into complete 360° orbits of the design in its site, by training a video model on what
+       architects actually need: design in context, architectural plausibility, geometric consistency, and orbit completeness.</p>
+    <p class="authors">
+      <a href="https://itingtsai.github.io/">I-Ting Tsai</a> ·
+      <a href="https://abedavis.com/">Abe Davis</a> ·
+      <a href="https://www.cs.cornell.edu/~bharathh/">Bharath Hariharan</a>
+    </p>
+    <p class="venue">Cornell University</p>
+    <div class="btn-row">
+      <a class="btn" href="#comparisons">Jump to comparisons ↓</a>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="container">
+    <a href="#teaser">Overview</a>
+    <a href="#results">Results</a>
+    <a href="#abstract">Abstract</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#method">Method</a>
+    <a href="#comparisons">Baselines</a>
+    <a href="#seeds">Alternatives</a>
+    <a href="#user-study">User study</a>
+    <a href="#stages">Training rounds</a>
+    <a href="#ablations">Ablations</a>
+    <a href="#analysis">More analysis</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- ======================================================================
+     TEASER — Fig. 1: one concept image, several alternative orbits
+     ====================================================================== -->
+<section id="teaser">
+  <div class="container wide">
+    <div class="section-head">
+      <h2>One concept image → alternative 360° orbits, in context</h2>
+      <p>A single image provides limited information: a concept must also be considered from its side and back views and in relation to
+         its surroundings, and the same front view admits many possible rear designs. DesignOrbit generates alternative 360° orbits from a
+         single concept image. Each orbit proposes a different 3D completion of the design while addressing four
+         <a href="#requirements">ArchVis requirements</a>: design in context, architectural plausibility, geometric consistency, and orbit completeness.
+         Designers can compare alternatives and select one for detailed 3D modeling.
+         Below, the same concept is given as a line drawing (top), a representation absent from training, and a photorealistic image (bottom); each input yields its own alternatives.</p>
+    </div>
+
+    <!-- Fig. 1 (workflow): sketch + prompt → 2D concept image → three alternative 360° orbits (cultural center).
+         Assets in assets/teaser_workflow/; drawing and concept image cropped from DesignOrbit_workflow_final.pdf. -->
+    <div class="wf">
+      <div class="wf-concept">
+        <h4 class="wf-title blue">Concept Design</h4>
+        <img src="assets/teaser_workflow/concept_sketch.webp" alt="Hand sketch of a cultural center with the note: A cultural center with a flowing form and a large plaza" loading="lazy">
+        <p class="wf-cap">Concept Design with Sketches, Images, and/or Text Descriptions</p>
+      </div>
+      <div class="wf-fork" aria-hidden="true"><svg></svg></div>
+      <div class="wf-panel">
+        <div class="wf-row">
+        <div class="wf-input">
+          <img class="sketch" src="assets/teaser_workflow/sketch_input_zoom.jpg" alt="Line sketch of the cultural center with trees, flowers and a curved plaza" loading="lazy">
+          <span class="wf-tag">Line Drawing</span>
+        </div>
+        <div class="wf-arrow" aria-hidden="true"></div>
+        <div class="wf-alts">
+          <figure class="wf-alt selected">
+            <span class="wf-badge"><svg class="loop" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12.2 1.6v3.3H8.9"/></svg>360° · <b>A1</b></span>
+            <video src="assets/teaser_workflow/sketch_alt2.mp4" poster="assets/teaser_workflow/sketch_alt2.jpg" autoplay muted loop playsinline preload="metadata"
+                   aria-label="Sketch alternative 1: generated 360° orbit"></video>
+            <div class="wf-checks" aria-label="meets all four requirements"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg></div>
+          </figure>
+          <figure class="wf-alt">
+            <span class="wf-badge"><svg class="loop" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12.2 1.6v3.3H8.9"/></svg>360° · <b>A2</b></span>
+            <video src="assets/teaser_workflow/sketch_alt1.mp4" poster="assets/teaser_workflow/sketch_alt1.jpg" autoplay muted loop playsinline preload="metadata"
+                   aria-label="Sketch alternative 2: generated 360° orbit"></video>
+            <div class="wf-checks" aria-label="meets all four requirements"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg></div>
+          </figure>
+          <figure class="wf-alt">
+            <span class="wf-badge"><svg class="loop" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12.2 1.6v3.3H8.9"/></svg>360° · <b>A3</b></span>
+            <video src="assets/teaser_workflow/sketch_alt3.mp4" poster="assets/teaser_workflow/sketch_alt3.jpg" autoplay muted loop playsinline preload="metadata"
+                   aria-label="Sketch alternative 3: generated 360° orbit"></video>
+            <div class="wf-checks" aria-label="meets all four requirements"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg></div>
+          </figure>
+        </div>
+        </div>
+        <div class="wf-head">
+        <div class="wf-head-out">
+          <h4 class="wf-title">2D Concept Image</h4>
+          <p class="wf-note">Input representation: drawing / image.</p>
+        </div>
+        <span class="wf-sp" aria-hidden="true"></span>
+        <div class="wf-head-out">
+          <h4 class="wf-title">Alternative 3D completions of the 2D Design</h4>
+          <p class="wf-note">Each row is sampled independently from its own input.</p>
+        </div>
+        </div>
+        <div class="wf-row">
+        <div class="wf-input">
+          <img src="assets/teaser_workflow/concept_image.webp" alt="2D concept image of a white cultural center with flowing roofs and a plaza">
+          <span class="wf-tag">Photorealistic Image</span>
+        </div>
+        <div class="wf-arrow" aria-hidden="true"></div>
+        <div class="wf-alts">
+          <figure class="wf-alt">
+            <span class="wf-badge"><svg class="loop" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12.2 1.6v3.3H8.9"/></svg>360° · <b>B1</b></span>
+            <video src="assets/teaser_workflow/alt2.mp4" poster="assets/teaser_workflow/alt2.jpg" autoplay muted loop playsinline preload="metadata"
+                   aria-label="Alternative 1: generated 360° orbit"></video>
+            <div class="wf-checks" aria-label="meets all four requirements"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg></div>
+          </figure>
+          <figure class="wf-alt selected">
+            <span class="wf-badge"><svg class="loop" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12.2 1.6v3.3H8.9"/></svg>360° · <b>B2</b></span>
+            <video src="assets/teaser_workflow/alt3.mp4" poster="assets/teaser_workflow/alt3.jpg" autoplay muted loop playsinline preload="metadata"
+                   aria-label="Alternative 2: generated 360° orbit"></video>
+            <div class="wf-checks" aria-label="meets all four requirements"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg></div>
+          </figure>
+          <figure class="wf-alt">
+            <span class="wf-badge"><svg class="loop" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12.2 1.6v3.3H8.9"/></svg>360° · <b>B3</b></span>
+            <video src="assets/teaser_workflow/alt1.mp4" poster="assets/teaser_workflow/alt1.jpg" autoplay muted loop playsinline preload="metadata"
+                   aria-label="Alternative 3: generated 360° orbit"></video>
+            <div class="wf-checks" aria-label="meets all four requirements"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg></div>
+          </figure>
+        </div>
+        </div>
+        <div class="wf-foot">
+        <p class="wf-cap">Designers can use a line drawing or a photorealistic image to create multiple alternative 360° orbital videos for design reviews.</p>
+        <span class="wf-sp" aria-hidden="true"></span>
+        <div class="wf-legend">
+            <p>All alternatives meet the requirements for useful ArchVis outputs</p>
+            <ul>
+              <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg>Design in context</li>
+              <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg>Architectural plausibility</li>
+              <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg>Geometric consistency</li>
+              <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.4 8.3l2.4 2.3 4.8-5"/></svg>Orbit completeness</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     RESULTS GALLERY — tabs per input category
+     ====================================================================== -->
+<section id="results">
+  <div class="container wide">
+    <div class="section-head">
+      <h2>Results across input categories</h2>
+      <p>We train only on architectural scenes and evaluate on two categories: <em>Architecture</em> (in-domain) and <em>Other
+         design-in-context</em> (out-of-domain), including public art, playgrounds, interiors, vehicles, and imagined environments.
+         Architectural sketches, which never appear in training, test generalization across input representations. Every clip is a raw model output with no
+         post-processing.</p>
+    </div>
+    <div id="gallery"></div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     TEASER (cont.) — Fig. 1 clips: generalization beyond architectural scenes
+     ====================================================================== -->
+<section id="teaser-more">
+  <div class="container wide">
+    <h3>Although trained only on architectural scenes, DesignOrbit generalizes to other design-in-context examples</h3>
+    <p class="muted small">Each clip is one generated video. The first frame is the input image; the camera orbits the design and returns to the
+       start, so the clips loop seamlessly. Test prompts are distinct from training prompts, and all test images are newly generated. Click any clip to enlarge it.</p>
+    <div id="teaser-grid" class="grid teaser"></div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     ABSTRACT
+     ====================================================================== -->
+<section id="abstract" class="soft">
+  <div class="container narrow">
+    <h2>Abstract</h2>
+    <p>Rapid prototyping and pre-visualization are critical in architectural design. Generative models have potential to help with these
+       tasks by letting architects turn simple image and text prompts into pre-visualizations of a design concept rendered in the context of
+       its intended environment from different views. However, the objectives of architectural visualization (ArchVis) are more specific than
+       those used to train video models. As a result, current video models fall short on multiple fronts for ArchVis applications in practice.
+       In this paper, we start by identifying requirements for useful ArchVis outputs, then develop a novel training pipeline based on those
+       requirements, which we use to train <b>DesignOrbit</b>, a model for generating 360° orbital videos of buildings rendered in-context with
+       an intended environment based on inputs that are well-suited for the iterative design processes used by real architects. DesignOrbit
+       generates videos revealing unseen sides with consistent geometry, completing 360° orbits over 3 times as often as the strongest baseline
+       in SfM-based evaluations of the identified geometric requirements, and in a user study with real architects we find a preference for
+       DesignOrbit over baseline models in &gt; 90% of comparisons.</p>
+    <div class="stats">
+      <div class="stat cmp">
+        <div class="stat-title">Mean orbit coverage, architecture</div>
+        <div class="stat-pair">
+          <div class="side ours"><b>345.29°</b><small>DesignOrbit</small></div>
+          <div class="stat-vs">vs.</div>
+          <div class="side base"><b>303.55°</b><small>best baseline (SEVA)</small></div>
+        </div>
+      </div>
+      <div class="stat cmp">
+        <div class="stat-title">Full orbits, architecture</div>
+        <div class="stat-pair">
+          <div class="side ours"><b>86.20%</b><small>DesignOrbit</small></div>
+          <div class="stat-vs">vs.</div>
+          <div class="side base"><b>25.00%</b><small>best baseline (SEVA)</small></div>
+        </div>
+      </div>
+      <div class="stat cmp">
+        <div class="stat-title">Full orbits, other design-in-context</div>
+        <div class="stat-pair">
+          <div class="side ours"><b>69.80%</b><small>DesignOrbit</small></div>
+          <div class="stat-vs">vs.</div>
+          <div class="side base"><b>20.50%</b><small>best baseline (SEVA)</small></div>
+        </div>
+      </div>
+      <div class="stat cmp">
+        <div class="stat-title">User-study preference (50 participants)</div>
+        <div class="stat-pair">
+          <div class="side ours"><b>91.4%</b><small>DesignOrbit</small></div>
+          <div class="stat-vs">vs.</div>
+          <div class="side base"><b>8.6%</b><small>all baselines</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     REQUIREMENTS — the paper's framing (Sec. 3) + why current models fail (Fig. 2)
+     ====================================================================== -->
+<section id="requirements">
+  <div class="container">
+    <div class="section-head">
+      <h2>Four requirements for useful ArchVis outputs</h2>
+      <p>The goals of ArchVis go beyond just realistic video generation. Drawing on the professional experience of an architect on our author
+         team, we identify four requirements for a generation to be useful in architectural design, reflecting how concept visualizations are
+         evaluated in client presentations and design juries. They serve as design goals for the method and define the evaluation.</p>
+    </div>
+    <div class="req-grid">
+      <div class="req"><span class="rq">1</span><h4>Design in context</h4>
+        <p>The video shows the design together with its site, because a building is judged by how it meets its setting. The surroundings must move with correct parallax and return to the start.</p></div>
+      <div class="req"><span class="rq">2</span><h4>Architectural plausibility</h4>
+        <p>The sides that the input image does not show are completed with depth, massing, and materials that continue the language of the visible side.</p></div>
+      <div class="req"><span class="rq">3</span><h4>Geometric consistency</h4>
+        <p>All frames depict one static 3D scene: the design and its surroundings must not flatten, change shape, duplicate, or split and merge as the camera moves.</p></div>
+      <div class="req"><span class="rq">4</span><h4>Orbit completeness</h4>
+        <p>The camera travels the full 360° and closes the loop; a partial orbit leaves sides unseen.</p></div>
+    </div>
+    <p class="muted small">These requirements are hard to meet jointly. Geometric consistency <span class="rq sm">3</span> is easiest when the camera barely
+       moves, which works against orbit completeness <span class="rq sm">4</span>. And a consistent, complete orbit is far easier for an isolated object than for a
+       design in its site (<span class="rq sm">1</span>), where the surroundings must also move with correct parallax and return to the start.</p>
+
+    <h3>Current models meet some requirements, never all four</h3>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>Model family</th><th>Examples</th><th>Typical failure</th><th class="nw"><span class="req-marks"><span class="rqm empty" title="Design in context">1</span><span class="rqm empty" title="Architectural plausibility">2</span><span class="rqm empty" title="Geometric consistency">3</span><span class="rqm empty" title="Orbit completeness">4</span></span></th></tr></thead>
+        <tbody>
+          <tr><td>Base video models</td><td>Wan2.1-FLF2V / I2V, HunyuanVideo-I2V</td><td>Limited camera motion, panning, zooming, or abrupt cuts to a different view (28.77°–59.38° mean coverage on architecture), so the side and rear views are never shown</td><td><span class="req-marks"><span class="rqm" title="Design in context: met">1</span><span class="rqm fail" title="Architectural plausibility: not met (unseen sides never shown)">2</span><span class="rqm part" title="Geometric consistency: partly met (Wan2.1 base models stay consistent; HunyuanVideo-I2V sometimes cuts abruptly to a different view, such as a close zoom-in)">3</span><span class="rqm fail" title="Orbit completeness: not met">4</span></span></td></tr>
+          <tr><td>Camera-controlled video</td><td>GEN3C, Stable Virtual Camera, ViewCrafter, TrajectoryCrafter, ReCamMaster</td><td>Can produce implausible unseen sides, change the building&rsquo;s shape or the surroundings across views, or stop partway around</td><td><span class="req-marks"><span class="rqm part" title="Design in context: partly met (ViewCrafter and TrajectoryCrafter change the surroundings)">1</span><span class="rqm fail" title="Architectural plausibility: not met">2</span><span class="rqm fail" title="Geometric consistency: not met">3</span><span class="rqm part" title="Orbit completeness: partly met (Stable Virtual Camera completes 25.00% of architectural orbits; the others rarely or never)">4</span></span></td></tr>
+          <tr><td>Reconstruction-oriented video</td><td>DimensionX, GenXD</td><td>Flattens, splits, or duplicates geometry; often stops short of a full orbit (6.30% / 0.00% full orbits on architecture)</td><td><span class="req-marks"><span class="rqm part" title="Design in context: partly met (GenXD changes the surroundings)">1</span><span class="rqm fail" title="Architectural plausibility: not met">2</span><span class="rqm fail" title="Geometric consistency: not met">3</span><span class="rqm part" title="Orbit completeness: partly met (DimensionX completes 6.30% of architectural orbits; GenXD reaches 75.36° mean coverage)">4</span></span></td></tr>
+          <tr><td>Single-image 3D generation</td><td>TRELLIS.2, Hunyuan3D-2</td><td>Lacks surroundings; sometimes misinterprets or incompletely reconstructs the design</td><td><span class="req-marks"><span class="rqm fail" title="Design in context: not met">1</span><span class="rqm fail" title="Architectural plausibility: not met">2</span><span class="rqm" title="Geometric consistency: met">3</span><span class="rqm" title="Orbit completeness: met">4</span></span></td></tr>
+          <tr class="ours"><td>DesignOrbit</td><td>Wan2.1-FLF2V-14B + our training recipe</td><td>Complete, consistent orbit of the design in its site</td><td><span class="req-marks"><span class="rqm" title="Design in context: met">1</span><span class="rqm" title="Architectural plausibility: met">2</span><span class="rqm" title="Geometric consistency: met">3</span><span class="rqm" title="Orbit completeness: met">4</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="req-table-key small muted"><span class="req-key-item"><span class="rqm"></span><span>met</span></span>
+       <span class="req-key-item"><span class="rqm part"></span><span>partly met</span></span>
+       <span class="req-key-item"><span class="rqm fail"></span><span>not met</span></span></p>
+
+    <p>See every method orbit the same inputs, with the requirements each clip meets or misses marked under it, in
+       <a href="#comparisons">Comparison with baselines ↓</a></p>
+  </div>
+</section>
+
+<!-- ======================================================================
+     METHOD — Fig. 3 + the three components
+     ====================================================================== -->
+<section id="method" class="soft">
+  <div class="container">
+    <div class="section-head">
+      <h2>Method: training around the requirements</h2>
+      <p>No existing dataset offers loop-closed orbit videos of buildings with their surroundings, so DesignOrbit constructs this
+         supervision synthetically. We fine-tune Wan2.1-FLF2V-14B and use the same image for <em>both</em> endpoint conditions, so that loop
+         closure is a condition given to the model and matches the loop-closed training clips. DesignOrbit takes no camera input at
+         inference.</p>
+    </div>
+    <figure class="fig">
+      <a href="assets/images/method_overview.jpg" target="_blank" rel="noopener"><picture>
+        <source srcset="assets/images/method_overview.webp" type="image/webp">
+        <img src="assets/images/method_overview.jpg" alt="DesignOrbit method overview: (a) loop-closed synthetic orbit data via split-and-condition inpainting; (b) iterative self-training rounds with SfM-based verification and ranking (Stage I, II, III), with requirement badges 1 to 4" loading="lazy">
+      </picture></a>
+      <figcaption class="small muted">DesignOrbit trains on synthetic loop-closed orbits, then uses SfM verification to filter and rank its
+        own generations. (a) Procedural cuboids are rendered along 360° orbits, with surroundings inpainted in two passes to ensure loop
+        closure. (b) The verifier checks full-frame registration and coverage C(x) ≥ 351°. Stage I trains on verified synthetic videos;
+        Stage II adds verified generations; Stage III ranks generations by coverage for DPO. ①–④ indicate the ArchVis requirements
+        addressed by each component.</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <span class="step-k">Stage I</span><h4>Loop-closed synthetic orbits</h4>
+        <p>Procedural cuboid buildings are rendered along closed orbits and given inpainted surroundings: of ∼2160 synthetic composites,
+           ∼300 pass the verifier (13.9%) and are used to fine-tune Wan2.1-FLF2V-14B.</p>
+        <p class="rq-line"><span class="rq sm">1</span><span class="rq sm">2</span><span class="rq sm">3</span><span class="rq sm">4</span></p>
+      </div>
+      <div class="step">
+        <span class="step-k">Stage II</span><h4>Verified self-training beyond cuboids</h4>
+        <p>The Stage I model generates orbits of free-form building concepts; ∼300 of ∼3125 pass the verifier (9.6%). Combined with the
+           synthetic set, a fresh LoRA is trained from the original pretrained Wan checkpoint on ∼600 clips.</p>
+        <p class="rq-line"><span class="rq sm">2</span><span class="rq sm">3</span><span class="rq sm">4</span></p>
+      </div>
+      <div class="step">
+        <span class="step-k">Stage III</span><h4>Coverage-ranked DPO</h4>
+        <p>For each of 360 inputs, K = 8 samples are ranked by SfM camera coverage; winner–loser pairs with a margin of at least 30° give
+           350 preference pairs for DPO.</p>
+        <p class="rq-line"><span class="rq sm">4</span></p>
+      </div>
+    </div>
+
+    <h3>1 · Split-and-condition inpainting: putting synthetic buildings in context <span class="rq sm">1</span><span class="rq sm">4</span></h3>
+    <p>The rendered clips have no background, and hence no design in context (<span class="rq sm">1</span>). Training on them alone produces buildings that rotate
+       against a static background. We mask out everything except the building in every frame and inpaint the masked regions using a video
+       inpainting model (VACE); the inpainting prompt is generated by an LLM and describes only the surrounding environment. Unconstrained
+       single-pass inpainting fails to close the loop: the beginning of the video is inconsistent with the end. The alternative of
+       conditioning the whole sequence on identical endpoint images can produce a static background. Instead, we split the orbit at the
+       midpoint and first inpaint the first half, conditioned on the rendered foreground and setting prompt. We then inpaint the second
+       half using the completed midpoint and first frame as the starting and ending anchors, so that the inpainted surroundings (design in context <span class="rq sm">1</span>) are
+       themselves a complete, closed orbit (orbit completeness <span class="rq sm">4</span>).</p>
+    <div id="training-data"></div>
+    <!-- supp. Fig. 7 remaining variants: clips in assets/videos/training_data/failure_modes/. -->
+    <h4 class="sub-h">Why split the orbit, and what inpainting can still get wrong (supp. Fig. 7)</h4>
+    <p class="muted small">Conditioning on identical first and last frames can freeze the background (d), which is why we split the orbit
+       in two. Split-and-condition inpainting makes the endpoints match, but intermediate frames may still show unwanted structures (e) and
+       repeated textures (f); the verifier filters such clips.</p>
+    <div class="ph-pair three">
+      <figure class="fm-clip">
+        <video src="assets/videos/training_data/failure_modes/identical_endpoints.mp4" poster="assets/videos/training_data/failure_modes/identical_endpoints.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Construction variant: identical endpoints, frozen background"></video>
+        <figcaption><b>(d) Frozen background</b><p>Conditioned on identical first and last frames (I<sub>T−1</sub> = I<sub>0</sub>): the background freezes.</p></figcaption>
+      </figure>
+      <figure class="fm-clip">
+        <video src="assets/videos/training_data/failure_modes/attached_detached_massing.mp4" poster="assets/videos/training_data/failure_modes/attached_detached_massing.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Failure mode: attached / detached building massing"></video>
+        <figcaption><b>(e) Attached / detached building massing</b><p>Unwanted structures attached to, or detached from, the building.</p></figcaption>
+      </figure>
+      <figure class="fm-clip">
+        <video src="assets/videos/training_data/failure_modes/repeated_uncanny_texture.mp4" poster="assets/videos/training_data/failure_modes/repeated_uncanny_texture.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Failure mode: repeated, uncanny background texture"></video>
+        <figcaption><b>(f) Repeated textures</b><p>Repeated textures in the inpainted surroundings.</p></figcaption>
+      </figure>
+    </div>
+
+    <h3>2 · SfM verifier: measuring geometric consistency and orbit completeness <span class="rq sm">3</span><span class="rq sm">4</span></h3>
+    <p>For each candidate video, COLMAP estimates cameras and a sparse point cloud. A video is verified only if the number of registered
+       frames equals the video length, T = 81 (evidence of geometric consistency <span class="rq sm">3</span>), and its orbit coverage is at least τ = 351°
+       (<span class="rq sm">4</span>). To measure coverage, we fit an orbital plane to the recovered camera centers by SVD, estimate the orbit center, compute
+       camera azimuths, and remove cameras that are inconsistent in travel direction or radius (3×MAD outlier filtering). Then</p>
+    <p class="formula">C(x) = 360° − Δ<sub>max</sub>, &nbsp; Δ<sub>max</sub> = largest angular gap between retained cameras</p>
+    <p>For an ideal 81-frame orbit with a repeated endpoint, the spacing is 4.5° and C(x) = 355.5°; τ = 351° corresponds to at most one
+       missed frame in any gap (a largest gap of 9°). Both checks are needed: an incomplete orbit can also register successfully, and
+       self-training with registration alone leaves the model worse than before. The training-data verifier additionally applies the
+       directional-agreement (A(x) ≥ 0.90) and radius-consistency (CV<sub>r</sub>(x) ≤ 0.30) checks. None of the approximately 300 videos
+       sampled from the base pretrained model passed the verifier.</p>
+    <!-- Verifier visual: accepted vs. rejected clip of the same input (assets/videos/verifier/). -->
+    <div class="ph-pair">
+      <figure class="fm-clip">
+        <video src="assets/videos/verifier/accepted.mp4" poster="assets/videos/verifier/accepted.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Accepted generated orbit"></video>
+        <figcaption><b>Accepted</b><p>Generated orbit: 81/81 frames registered, C(x) ≥ 351°.</p></figcaption>
+      </figure>
+      <figure class="fm-clip">
+        <video src="assets/videos/verifier/rejected.mp4" poster="assets/videos/verifier/rejected.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Rejected generated orbit: partial coverage"></video>
+        <figcaption><b>Rejected: partial coverage</b><p>Same input: every frame registers, but the orbit stops short of 360°, so C(x) &lt; 351°.</p></figcaption>
+      </figure>
+    </div>
+
+    <h3>3 · Coverage-ranked preference optimization <span class="rq sm">4</span></h3>
+    <p>The binary filtering discards many bad videos, but bad videos can serve as useful <em>negative</em> examples: 90% of the videos
+       generated by our Stage II model have all their frames registered (<span class="rq sm">3</span>), yet many of them are not complete orbits. We therefore
+       rank videos by C(x), which measures the viewing directions available for inspection, and not by a consistency score, which would
+       favor less camera motion. For each of 360 image–text inputs we sample K = 8 Stage II videos, set S(x) = C(x) when coverage is
+       computable and 0° otherwise, pair the highest-scoring video with the lowest-scoring one, and retain the pair if S(x⁺) − S(x⁻) ≥ 30°.
+       This yields 350 pairs (297 training / 53 validation). We adapt Diffusion-DPO to the model's flow-matching parameterization, merge the
+       Stage II LoRA into the base weights, and train a fresh zero-initialized rank-16 adapter, drawing noise levels t ∈ [0.75, 1], where
+       global structure and camera motion are determined. Coverage rises from 318.21° to 349.04°.</p>
+    <!-- One DPO preference pair, same input (prompt780_20010): assets/videos/dpo_pair/. -->
+    <div class="ph-pair">
+      <figure class="fm-clip">
+        <video src="assets/videos/dpo_pair/winner.mp4" poster="assets/videos/dpo_pair/winner.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="DPO winner sample"></video>
+        <figcaption><b>Winner x⁺</b><p>Same input, highest coverage of the 8 samples.</p></figcaption>
+      </figure>
+      <figure class="fm-clip">
+        <video src="assets/videos/dpo_pair/loser.mp4" poster="assets/videos/dpo_pair/loser.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="DPO loser sample"></video>
+        <figcaption><b>Loser x⁻</b><p>Same input, lowest coverage of the 8 samples.</p></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     BASELINE COMPARISONS — synchronised strip + Table 2(a)
+     ====================================================================== -->
+<section id="comparisons" class="soft">
+  <div class="container wide">
+    <div class="section-head">
+      <h2>Comparison with baselines</h2>
+      <p>Pick an input, then watch all methods orbit at once. All methods receive identical image–text inputs, and all baselines use released
+         code and recommended settings; for evaluation, all videos are standardized to 81 frames, 15 fps, 480×320. Camera-controlled models are given an orbit trajectory; single-image 3D generators are rendered along the
+         same 81-frame orbit. Use the scrubber or the frame buttons to park every method at the rear view (≈180°).
+         Under each clip, ①–④ mark the <a href="#requirements">requirements</a> it meets (pink) or misses (coral outline).
+         “Highlight failures of” fades every clip that meets the chosen requirement.</p>
+    </div>
+    <div id="comparisons-mount"></div>
+
+    <h3>Orbit completeness and geometric consistency, measured by SfM <span class="rq sm">3</span><span class="rq sm">4</span></h3>
+    <p class="muted small"><b>Full</b>: percentage of videos with all 81 frames registered and C(x) ≥ 351°. <b>Cov.</b>: mean coverage (0° if
+       SfM fails). <b>Pts</b>: mean foreground COLMAP points (SAM 2 masks). ∼190/∼210 videos per method for Architecture/Other, 480×320.</p>
+    <div class="table-wrap">
+      <table class="tbl num">
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="2">Architecture</th><th colspan="2">Other design-in-context</th><th rowspan="2">Pts ↑</th><th rowspan="2" class="l">What goes wrong</th></tr>
+          <tr><th>Full ↑</th><th>Cov. ↑</th><th>Full ↑</th><th>Cov. ↑</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ours"><td>DesignOrbit</td><td><b>86.20%</b></td><td><b>345.29°</b></td><td><b>69.80%</b></td><td><b>332.35°</b></td><td><b>1897</b></td><td class="l">The design orbits in its context, with usable side and rear views</td></tr>
+          <tr><td>Stable Virtual Camera (SEVA)</td><td>25.00%</td><td>303.55°</td><td>20.50%</td><td>309.81°</td><td>1450</td><td class="l">The geometry changes shape during the orbit, or the camera does not orbit the subject</td></tr>
+          <tr><td>DimensionX</td><td>6.30%</td><td>302.40°</td><td>11.10%</td><td>316.62°</td><td>1792</td><td class="l">The camera orbits, but the unseen side is flattened, or the geometry splits in two and merges again</td></tr>
+          <tr><td>GEN3C</td><td>0.50%</td><td>200.22°</td><td>0.90%</td><td>179.45°</td><td>818</td><td class="l">The camera orbits widely and loses the subject; the geometry changes shape and disappears</td></tr>
+          <tr><td>ReCamMaster</td><td>0.00%</td><td>125.75°</td><td>0.00%</td><td>107.64°</td><td>743</td><td class="l">The camera drifts off the subject and leaves the orbit incomplete</td></tr>
+          <tr><td>ViewCrafter</td><td>0.00%</td><td>123.52°</td><td>0.50%</td><td>152.87°</td><td>712</td><td class="l">The camera barely moves, and the shape and surroundings keep changing in place</td></tr>
+          <tr><td>TrajectoryCrafter</td><td>0.00%</td><td>93.60°</td><td>0.00%</td><td>122.82°</td><td>437</td><td class="l">The geometry is hallucinated, the surroundings reshuffle, and the orbit is incomplete</td></tr>
+          <tr><td>GenXD</td><td>0.00%</td><td>75.36°</td><td>0.00%</td><td>0.00°</td><td>8</td><td class="l">The design morphs continuously, and the surroundings change around the orbit</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="more">
+      <summary>Show 3D generators and base video models</summary>
+      <div class="table-wrap">
+        <table class="tbl num">
+          <thead><tr><th>Method</th><th>Arch. Full</th><th>Arch. Cov.</th><th>Other Full</th><th>Other Cov.</th><th>Pts</th><th class="l">Note</th></tr></thead>
+          <tbody>
+            <tr><td>TRELLIS.2</td><td colspan="4">complete by construction (rendered asset)</td><td>1856</td><td class="l">One design with some diversity, sometimes structurally incomplete, and no surroundings</td></tr>
+            <tr><td>Hunyuan3D-2</td><td colspan="4">complete by construction (rendered asset)</td><td>1263</td><td class="l">One design with some diversity, sometimes structurally incomplete, and no surroundings</td></tr>
+            <tr><td>Wan2.1-FLF2V-14B (our base)</td><td>0.00%</td><td>28.77°</td><td>0.00%</td><td>52.98°</td><td>72</td><td class="l">The camera barely moves, so the side and rear views are never shown</td></tr>
+            <tr><td>Wan2.1-I2V-14B</td><td>0.00%</td><td>42.11°</td><td>0.00%</td><td>73.10°</td><td>570</td><td class="l">The camera pans and stops, or zooms in and out, so the side and rear views are never shown</td></tr>
+            <tr><td>HunyuanVideo-I2V-13B</td><td>0.00%</td><td>59.38°</td><td>0.00%</td><td>86.23°</td><td>494</td><td class="l">The camera pans and stops, zooms in and out, or cuts abruptly to a different view, so the side and rear views are never shown</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ======================================================================
+     DESIGN ALTERNATIVES — same input, different seeds
+     ====================================================================== -->
+<section id="seeds">
+  <div class="container">
+    <div class="section-head">
+      <h2>Design alternatives: same input, different seeds</h2>
+      <p>The same front view admits many possible rear designs, so different noise should propose plausible alternatives for unseen parts
+         while preserving the design specified by the input. Improving orbit completeness does not reduce this diversity: on 120 seed pairs per
+         method, DesignOrbit III-DPO achieves the highest DIV-LPIPS and DIV-VGG, and study participants preferred DesignOrbit on unseen
+         variety in 53% of ratings vs. 13% for the baselines.</p>
+    </div>
+    <div id="seeds-mount"></div>
+    <div class="table-wrap narrow-tbl">
+      <table class="tbl num">
+        <caption>Diversity of generated design alternatives: 120 architecture video pairs per method, each with the same image–text input and two random seeds (480×320). Higher values indicate greater diversity.</caption>
+        <thead><tr><th>Method</th><th>DIV-LPIPS ↑</th><th>DIV-VGG ↑</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td>DesignOrbit III-DPO</td><td><b>0.403</b></td><td><b>7.682</b></td></tr>
+          <tr><td>DesignOrbit II</td><td>0.401</td><td>6.172</td></tr>
+          <tr><td>DesignOrbit I</td><td>0.397</td><td>6.294</td></tr>
+          <tr><td>Stable Virtual Camera</td><td>0.399</td><td>6.599</td></tr>
+          <tr><td>DimensionX</td><td>0.289</td><td>4.620</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     USER STUDY — Table 1 + Table 5
+     ====================================================================== -->
+<section id="user-study" class="soft">
+  <div class="container">
+    <div class="section-head">
+      <h2>User study: what SfM cannot measure</h2>
+      <p>Design in context <span class="rq sm">1</span> and architectural plausibility <span class="rq sm">2</span> are judged by people. We recruited 50 participants, including 40 with architecture or
+         design experience, to compare DesignOrbit against GEN3C, Stable Virtual Camera, DimensionX, and TRELLIS.2 (white and inpainted
+         backgrounds). Inputs span Architecture, Other design-in-context, and architectural sketches. Participants prefer DesignOrbit across
+         all six criteria, choosing it in 91.4% of ratings expressing a preference.</p>
+    </div>
+    <figure class="fig us-chart">
+      <a href="assets/images/user_study_by_baseline.png" target="_blank" rel="noopener"><picture>
+        <source srcset="assets/images/user_study_by_baseline.webp" type="image/webp">
+        <img src="assets/images/user_study_by_baseline.png" loading="lazy"
+             alt="Stacked bar charts of user-study answers per baseline: (a) three single-video questions, (b) three two-set questions. DesignOrbit-only answers (pink) are the largest share against every baseline except TRELLIS on white for shape and unseen views.">
+      </picture></a>
+      <figcaption class="small muted">Share of answers per baseline: DesignOrbit only, baseline only, ties, neither, or no answer.
+        Single-video questions: 100 judgments per baseline; two-set questions: 50. Click to enlarge.</figcaption>
+    </figure>
+    <details class="more">
+      <summary>Show as table (incl. the all-baselines totals)</summary>
+      <div class="table-wrap">
+        <table class="tbl num us">
+          <caption>% of ratings preferring DesignOrbit / the baseline; remaining responses are ties, neither, or no answer. Single-video
+            comparisons: 100 ratings per baseline per criterion; video-pair comparisons: 50.</caption>
+          <thead>
+            <tr><th rowspan="2">vs.</th><th colspan="3">Single video</th><th colspan="3">Video pairs</th></tr>
+            <tr><th>Presentation <span class="rq sm">1</span></th><th>Shape consistency <span class="rq sm">3</span></th><th>Unseen views compatible <span class="rq sm">2</span></th>
+                <th>Sides &amp; back visible <span class="rq sm">4</span></th><th>Unseen variety</th><th>Usable alternatives</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DimensionX</td><td>68 / 6</td><td>71 / 1</td><td>68 / 2</td><td>34 / 6</td><td>52 / 10</td><td>48 / 10</td></tr>
+            <tr><td>Stable Virtual Camera</td><td>66 / 7</td><td>70 / 0</td><td>55 / 5</td><td>54 / 4</td><td>58 / 16</td><td>68 / 4</td></tr>
+            <tr><td>GEN3C</td><td>74 / 5</td><td>80 / 3</td><td>67 / 9</td><td>78 / 2</td><td>62 / 8</td><td>76 / 2</td></tr>
+            <tr><td>TRELLIS.2 (white)</td><td>78 / 7</td><td>28 / 12</td><td>39 / 11</td><td>38 / 2</td><td>38 / 18</td><td>46 / 12</td></tr>
+            <tr><td>TRELLIS.2 (inpainted)</td><td>86 / 4</td><td>65 / 1</td><td>66 / 3</td><td>–</td><td>–</td><td>–</td></tr>
+            <tr class="ours"><td>All baselines</td><td><b>74 / 6</b></td><td><b>63 / 3</b></td><td><b>59 / 6</b></td><td><b>51 / 4</b></td><td><b>53 / 13</b></td><td><b>60 / 7</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="muted small">TRELLIS.2 on a white background comes closest on shape consistency <span class="rq sm">3</span>, but falls further behind once
+       surroundings are inpainted, highlighting the difficulty of satisfying design in context <span class="rq sm">1</span> and geometric consistency <span class="rq sm">3</span> together.</p>
+    <details class="more">
+      <summary>By input category: the largest margins are on sketches</summary>
+      <figure class="fig us-chart">
+        <a href="assets/images/user_study_by_category.png" target="_blank" rel="noopener"><picture>
+          <source srcset="assets/images/user_study_by_category.webp" type="image/webp">
+          <img src="assets/images/user_study_by_category.png" loading="lazy"
+               alt="Stacked bar charts of user-study answers per input category (Architecture, Other design-in-context, Architecture sketch); the largest DesignOrbit-only shares are on sketches.">
+        </picture></a>
+      </figure>
+      <details class="more">
+        <summary>Show as table</summary>
+        <div class="table-wrap">
+          <table class="tbl num">
+            <thead><tr><th>Input category</th><th>Presentation</th><th>Shape consis.</th><th>Views compat.</th><th>Views visible</th><th>Unseen variety</th><th>Usable alter.</th></tr></thead>
+            <tbody>
+              <tr><td>Architecture <span class="muted">(n = 150 / 50)</span></td><td>69 / 9</td><td>62 / 4</td><td>59 / 9</td><td>42 / 6</td><td>56 / 10</td><td>48 / 4</td></tr>
+              <tr><td>Other in-context <span class="muted">(n = 300 / 100)</span></td><td>75 / 5</td><td>60 / 4</td><td>56 / 5</td><td>36 / 3</td><td>41 / 17</td><td>56 / 9</td></tr>
+              <tr><td>Architectural sketch <span class="muted">(n = 50 / 50)</span></td><td>88 / 2</td><td>84 / 0</td><td>76 / 6</td><td>90 / 2</td><td>72 / 8</td><td>78 / 6</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </details>
+  </div>
+</section>
+
+<!-- ======================================================================
+     TRAINING ROUNDS — base → Stage I → II → III (+ Fig. 5 as an inline chart)
+     ====================================================================== -->
+<section id="stages">
+  <div class="container">
+    <div class="section-head">
+      <h2>Coverage rises with every training round</h2>
+      <p>Mean camera coverage increases with each training round. The base model barely moves. Stage I trains on synthetic orbit videos
+         and already orbits, with shape overfit inherent from the cuboid training data; Stage II combines synthetic clips with verified model
+         generations, giving less shape overfit but some geometry inconsistency; Stage III uses coverage-ranked preference pairs for DPO and
+         orbits with usable side and rear views. The training recipe also improves HunyuanVideo-I2V, which we equip with last-frame
+         conditioning through zero-initialized input channels, demonstrating that the recipe transfers beyond Wan2.1.</p>
+    </div>
+    <div id="stages-mount"></div>
+
+    <figure class="fig chart">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="cov-title cov-desc">
+        <title id="cov-title">Mean camera coverage per training round</title>
+        <desc id="cov-desc">Wan2.1-FLF2V-14B: 28.77, 305.81, 315.70, 345.29 degrees. HunyuanVideo-I2V-13B: 59.38, 270.16, 286.70, 322.59 degrees.</desc>
+        <g class="axis">
+          <line x1="70" y1="260" x2="620" y2="260"/>
+          <line x1="70" y1="20" x2="70" y2="260"/>
+          <text x="62" y="264" text-anchor="end">0°</text>
+          <text x="62" y="204" text-anchor="end">90°</text>
+          <text x="62" y="144" text-anchor="end">180°</text>
+          <text x="62" y="84" text-anchor="end">270°</text>
+          <text x="62" y="24" text-anchor="end">360°</text>
+          <line class="grid" x1="70" y1="200" x2="620" y2="200"/><line class="grid" x1="70" y1="140" x2="620" y2="140"/><line class="grid" x1="70" y1="80" x2="620" y2="80"/>
+          <text x="130" y="282" text-anchor="middle">Base model</text>
+          <text x="270" y="282" text-anchor="middle">Stage I</text>
+          <text x="410" y="282" text-anchor="middle">Stage II</text>
+          <text x="550" y="282" text-anchor="middle">Stage III</text>
+        </g>
+        <line class="ref" x1="70" y1="23" x2="620" y2="23"/><text class="ref-t" x="76" y="17">coverage ceiling 355.5°</text>
+        <line class="ref" x1="70" y1="57.6" x2="620" y2="57.6"/><text class="ref-t" x="76" y="70">best baseline (SEVA) 303.55°</text>
+        <polyline class="s-hy" points="130,220.4 270,79.9 410,68.9 550,44.9"/>
+        <polyline class="s-ours" points="130,240.8 270,56.1 410,49.5 550,29.8"/>
+        <g class="s-hy dots"><circle cx="130" cy="220.4" r="4"/><circle cx="270" cy="79.9" r="4"/><circle cx="410" cy="68.9" r="4"/><circle cx="550" cy="44.9" r="4"/></g>
+        <g class="s-ours dots"><circle cx="130" cy="240.8" r="4.5"/><circle cx="270" cy="56.1" r="4.5"/><circle cx="410" cy="49.5" r="4.5"/><circle cx="550" cy="29.8" r="4.5"/></g>
+        <g class="vals">
+          <text x="120" y="245" text-anchor="end">28.77°</text><text x="120" y="217" text-anchor="end">59.38°</text>
+          <text x="562" y="34" class="o">345.29°</text><text x="562" y="52">322.59°</text>
+        </g>
+      </svg>
+      <figcaption class="small muted"><span class="key ours"></span> Wan2.1-FLF2V-14B (DesignOrbit) &nbsp; <span class="key hy"></span>
+        HunyuanVideo-I2V-13B, same recipe. Mean coverage on architecture inputs; all videos are evaluated at 480×320. Reference lines: coverage ceiling (355.5°) and the strongest baseline, Stable Virtual Camera (303.55°); DimensionX reaches 302.40°. Full-orbit rate for Wan2.1: 0.00% → 13.80% → 16.50% → 86.20%.</figcaption>
+    </figure>
+    <h3>The same recipe on HunyuanVideo-I2V</h3>
+    <p class="muted small">Base model → Stage I → II → III on one input, to show the training recipe transfers to a different video backbone.</p>
+    <div id="stages-hy-mount"></div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     ABLATIONS — Table 2(b) / supp. Table 3 + Fig. 4 as videos
+     ====================================================================== -->
+<section id="ablations" class="soft">
+  <div class="container">
+    <div class="section-head">
+      <h2>Ablations: each training component contributes to orbit completeness</h2>
+      <p>We ablate key design decisions for useful ArchVis outputs, measuring orbit completeness <span class="rq sm">4</span> on ∼190 architectural inputs. All
+         variants use Wan2.1 at 832×480, different from the 480×320 resolution of the baseline comparison.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl num">
+        <thead><tr><th class="l">Variant</th><th>Full ↑</th><th>Cov. ↑</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="3">Data construction (Stage I) <span class="rq sm">1</span><span class="rq sm">4</span></td></tr>
+          <tr class="ours"><td class="l">Procedural + loop-closed inpainting</td><td>11.70%</td><td>301.15°</td></tr>
+          <tr><td class="l">Single-pass inpainting</td><td>0.00%</td><td>95.19°</td></tr>
+          <tr><td class="l">Without last-frame conditioning</td><td>9.60%</td><td>298.01°</td></tr>
+          <tr><td class="l">Raw renders, no inpainting</td><td>0.00%</td><td>70.74°</td></tr>
+          <tr class="grp"><td colspan="3">SfM verification (Stage II) <span class="rq sm">3</span><span class="rq sm">4</span></td></tr>
+          <tr class="ours"><td class="l">Registration + coverage</td><td>16.50%</td><td>318.21°</td></tr>
+          <tr><td class="l">Registration only</td><td>3.70%</td><td>288.93°</td></tr>
+          <tr><td class="l">No verification</td><td>0.00%</td><td>250.86°</td></tr>
+          <tr class="grp"><td colspan="3">Optimization (Stage III) <span class="rq sm">4</span></td></tr>
+          <tr class="ours"><td class="l">Coverage-ranked DPO</td><td><b>92.60%</b></td><td><b>349.04°</b></td></tr>
+          <tr><td class="l">SFT with two-filter verification</td><td>40.40%</td><td>332.38°</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What each ablation looks like</h3>
+    <p class="muted small">All clips start from the same input and play in sync. <b>Stage I rows:</b> trained on single-pass inpainted
+       data, the model never learns to return to the start, so the loop breaks; without last-frame conditioning the orbit ends with a sudden
+       brightness/sharpness pop; raw renders without inpainting turn it into a turntable where only the building rotates. Real panorama
+       backgrounds (StreetView360AtoZ panoramas swept through 360° behind the building; supp. Table 3b: 7.80%, 265.80°) teach the model to rotate the building and background independently, with different parallax.
+       <b>Training data (supp. Table 3a, below):</b> Objaverse swaps our procedural buildings for 3D-asset buildings, with the same
+       inpainting or as raw renders, and uCO3D, DL3DV-10K and drone orbit videos train on real object, scene and drone videos instead.</p>
+    <p class="muted small">The Stage II (verification) and Stage III (DPO) rows have no clips: they change how often a generated video is a
+       complete orbit, not what one orbit looks like, so the table is the evidence. The <a href="#stages">training rounds</a> strip shows
+       one input through Stage II and Stage III.</p>
+    <div id="ablations-mount"></div>
+
+    <details class="more">
+      <summary>Can existing datasets replace the procedural buildings? (supp. Table 3a)</summary>
+      <div class="table-wrap">
+        <table class="tbl num">
+          <thead><tr><th class="l">Training data</th><th>Full ↑</th><th>Cov. ↑</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td class="l">Procedural buildings, inpainted background (Stage I)</td><td>11.70%</td><td>301.15°</td></tr>
+            <tr><td class="l">Objaverse, 3D buildings, inpainted background</td><td>1.60%</td><td>271.61°</td></tr>
+            <tr><td class="l">Objaverse, 3D buildings, raw renders, no inpainting, no verifier</td><td>0.00%</td><td>145.08°</td></tr>
+            <tr><td class="l">uCO3D, real object videos</td><td>1.30%</td><td>174.42°</td></tr>
+            <tr><td class="l">DL3DV-10K, real scene videos</td><td>3.70%</td><td>189.05°</td></tr>
+            <tr><td class="l">DL3DV + OpenVid + RealEstate10K + Panda-70M, drone orbit videos only</td><td>5.90%</td><td>184.58°</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Real captures are used as released, without the verifier, and do not guarantee closed, evenly paced
+         architectural orbits. For the drone row, we manually curate clips showing orbit motion from DL3DV-10K, OpenVid, RealEstate10K, and Panda-70M. For the inpainted Objaverse variant (same Stage I recipe and verifier), a third to half of its
+         architecture-category assets are not buildings, so we hand-picked the subset. Our pipeline improves mean coverage on Objaverse by
+         126.53°, but procedural generation achieves higher coverage and full-orbit rate without requiring manual asset selection.</p>
+    </details>
+    <details class="more">
+      <summary>DPO design choices: ranking criteria and auxiliary SFT loss (supp. Table 4)</summary>
+      <p class="small">With pure DPO (λ = 0), coverage-only ranking achieves a 92.60% full-orbit rate and 349.04° mean coverage, and also
+         the highest full-registration rate, 92.60%, despite having no explicit registration criterion. Among the other pure-DPO variants
+         (adding frame registration, reconstructed 3D point counts, or both), the highest corresponding values are 81.90% and 346.39°. An
+         auxiliary SFT term (λ = 0.1) lowers coverage-only ranking to 88.80% and 348.78°; none of the evaluated configurations outperforms
+         coverage-only ranking with pure DPO. Coverage-ranked DPO also outperforms SFT with two-filter verification at round 2 (81.40% vs. 16.50% full-orbit rate).</p>
+    </details>
+
+  </div>
+</section>
+
+<!-- ======================================================================
+     MORE ANALYSIS — 3DGS novel-view synthesis (supp. 9.4)
+     ====================================================================== -->
+<section id="analysis">
+  <div class="container">
+    <div class="section-head">
+      <h2>More analysis</h2>
+    </div>
+    <h3>Can one 3D scene explain the video?</h3>
+    <p class="small">For about 70 architecture inputs, we fit 3D Gaussian Splatting to each method's raw orbit video (no post-processing),
+       using half of the frames for fitting and the other half for evaluation; videos for which COLMAP reconstruction fails are excluded.
+       DesignOrbit scores best on all three metrics, suggesting that its generated views can be reproduced more faithfully by a single
+       fitted 3D representation.</p>
+    <div class="table-wrap">
+      <table class="tbl num">
+        <thead><tr><th>Method</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td>DesignOrbit</td><td><b>21.49</b></td><td><b>0.74</b></td><td><b>0.17</b></td></tr>
+          <tr><td>DimensionX</td><td>20.46</td><td>0.69</td><td>0.20</td></tr>
+          <tr><td>Stable Virtual Camera</td><td>17.24</td><td>0.57</td><td>0.28</td></tr>
+          <tr><td>GEN3C</td><td>15.80</td><td>0.48</td><td>0.36</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>3D Gaussian Splatting from a generated orbit</h3>
+    <p class="muted small">Each clip is rendered from the 3D Gaussian Splatting reconstruction of that method's generated video, all from the same
+       input. A geometrically consistent orbit gives a clean reconstruction; inconsistent frames show up as blur and floaters.</p>
+    <div id="gs-mount"></div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     LIMITATIONS / FAILURE CASES
+     ====================================================================== -->
+<section id="limitations" class="soft" data-keep>
+  <div class="container">
+    <div class="section-head">
+      <h2>Limitations and intended use</h2>
+      <p>Our training data consists of procedural cuboid buildings and self-generated free-form buildings, mostly in open natural surroundings, so
+         the model sees little fine architectural detail and few dense or cluttered sites. On inputs far from this distribution, such as
+         historical buildings with fine ornamentation or heavily occluded sites, architectural plausibility <span class="rq sm">2</span> and design in context
+         <span class="rq sm">1</span> degrade. DesignOrbit is therefore suited to the pre-visualization of contemporary designs, where the unseen
+         sides are not yet fixed, and a plausible completion is what the designer needs; it is not intended for heritage documentation or
+         conservation, where the unseen sides of an existing building must be reproduced faithfully.</p>
+    </div>
+    <div id="failures"></div>
+    <div class="ph-pair three">
+      <figure class="fm-clip">
+        <video src="assets/videos/failures/fine_ornamentation.mp4" poster="assets/videos/failures/fine_ornamentation.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Limitation: fine ornamentation"></video>
+        <figcaption><b>Fine ornamentation</b></figcaption>
+      </figure>
+      <figure class="fm-clip">
+        <video src="assets/videos/failures/dense_occluded_site.mp4" poster="assets/videos/failures/dense_occluded_site.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Limitation: dense or occluded site"></video>
+        <figcaption><b>Dense or occluded site</b></figcaption>
+      </figure>
+      <figure class="fm-clip">
+        <video src="assets/videos/failures/other_failure.mp4" poster="assets/videos/failures/other_failure.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Limitation: dense repetitive elements"></video>
+        <figcaption><b>Dense repetitive elements</b></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     BIBTEX
+     ====================================================================== -->
+<section id="bibtex">
+  <div class="container narrow">
+    <h2>BibTeX</h2>
+    <pre class="bibtex"><button class="copy-btn" id="copy-bib">Copy</button><code id="bibtex-text">@article{tsai2026designorbit,
+  title   = {DesignOrbit: Exploring the Unseen Sides of a Design in Context from a Single Image},
+  author  = {Tsai, I-Ting and Davis, Abe and Hariharan, Bharath},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="container center">
+    DesignOrbit project page.
+  </div>
+</footer>
+
+<button class="fab" id="fab" type="button" aria-label="Pause or play all videos">⏸ Pause all videos</button>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="close" aria-label="Close">×</button>
+  <div class="box">
+    <video muted playsinline loop controls></video>
+    <div class="cap"><b></b><div class="txt"></div></div>
+  </div>
+</div>
+
+<script>
+/* Teaser: draw the Concept Design arrow forking to both input images (concept image + sketch). */
+(function () {
+  var wf = document.querySelector('#teaser .wf'); if (!wf) return;
+  var fork = wf.querySelector('.wf-fork'), svg = fork.querySelector('svg'), concept = wf.querySelector('.wf-concept img');
+  var targets = wf.querySelectorAll('.wf-panel .wf-input img');
+  function draw() {
+    var f = fork.getBoundingClientRect(); if (!f.width || getComputedStyle(svg).display === 'none') return;
+    var c = concept.getBoundingClientRect(), y0 = c.top + c.height / 2 - f.top, w = f.width, xm = w * 0.4;
+    var ys = Array.prototype.map.call(targets, function (t) { var r = t.getBoundingClientRect(); return r.top + r.height / 2 - f.top; });
+    var lo = Math.min.apply(null, ys.concat(y0)), hi = Math.max.apply(null, ys.concat(y0));
+    var d = 'M0 ' + y0 + 'H' + xm + 'M' + xm + ' ' + lo + 'V' + hi, heads = '';
+    ys.forEach(function (y) { d += 'M' + xm + ' ' + y + 'H' + (w + 4); heads += '<path d="M' + (w + 13) + ' ' + y + 'l-9 -6v12z"/>'; });
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + f.height);
+    svg.innerHTML = '<path class="ln" d="' + d + '"/>' + heads;
+  }
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(wf);
+  window.addEventListener('load', draw); draw();
+})();
+</script>
+<script src="data/manifest.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
