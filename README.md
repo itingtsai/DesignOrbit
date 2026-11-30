@@ -1,6 +1,6 @@
 ## DesignOrbit: Exploring the Unseen Sides of a Design in Context from a Single Image
 
-This is the repository that contains source code for the [designorbit website](https://itingtsai.github.io/designorbit).
+This is the repository that contains source code for the [DesignOrbit website](https://itingtsai.github.io/DesignOrbit).
 
 BibTeX:
 
