@@ -6,9 +6,9 @@ BibTeX:
 
 ```tex
 @article{tsai2026designorbit,
-  title   = {DesignOrbit: Exploring the Unseen Sides of a Design in Context from a Single Image},
+  title   = {{DesignOrbit}: Exploring the Unseen Sides of a Design in Context from a Single Image},
   author  = {Tsai, I-Ting and Davis, Abe and Hariharan, Bharath},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2611.41904},
   year    = {2026}
 }
 ```
