@@ -55,8 +55,8 @@ header.hero h1 { font-size: 2.6rem; margin-bottom: .35em; }
 header.hero h1 .brand { color: var(--accent); }
 header.hero .tagline { font-size: 1.2rem; color: var(--ink-2); margin-bottom: 1.2em; }
 header.hero .authors { color: var(--ink-2); margin-bottom: .3em; }
-header.hero .authors a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
-header.hero .authors a:hover { color: var(--ink); }
+header.hero .authors a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+header.hero .authors a:hover { color: var(--accent-strong); border-bottom-color: currentColor; }
 header.hero .venue { color: var(--ink-3); margin-bottom: 1.4em; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .btn {
